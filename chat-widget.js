@@ -240,6 +240,12 @@
   document.body.appendChild(debugDot);
   console.log('[inarius] debug dot added');
 
+  /* Purple square: appears immediately after green dot (confirms script continues past line 241) */
+  var purpleSquare = document.createElement('div');
+  purpleSquare.style.cssText = 'position:fixed;top:80px;right:8px;width:12px;height:12px;border-radius:2px;background:#a855f7;opacity:0.8;z-index:9996;pointer-events:none;';
+  document.body.appendChild(purpleSquare);
+  console.log('[inarius] purple square added');
+
   /* --- Build DOM (using createElement to avoid Mobile Safari innerHTML SVG bug) --- */
   /* Declare bubble and closeBtn outside try so event listeners can access them */
   var bubble, closeBtn;
@@ -265,6 +271,12 @@
     bubbleSvg.appendChild(bubblePath);
     bubble.appendChild(bubbleSvg);
     console.log('[inarius] bubble SVG appended');
+
+    /* Orange square: appears immediately after bubble is created (confirms bubble creation succeeds) */
+    var orangeSquare = document.createElement('div');
+    orangeSquare.style.cssText = 'position:fixed;top:100px;right:8px;width:12px;height:12px;border-radius:2px;background:#f97316;opacity:0.8;z-index:9996;pointer-events:none;';
+    document.body.appendChild(orangeSquare);
+    console.log('[inarius] orange square added (bubble created)');
 
     /* Panel */
     var panel = document.createElement('div');

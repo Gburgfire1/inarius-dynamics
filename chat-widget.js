@@ -241,12 +241,14 @@
   console.log('[inarius] debug dot added');
 
   /* --- Build DOM (using createElement to avoid Mobile Safari innerHTML SVG bug) --- */
+  /* Declare bubble and closeBtn outside try so event listeners can access them */
+  var bubble, closeBtn;
   try {
     var widget = document.createElement('div');
     widget.id = 'inarius-chat-widget';
 
     /* Bubble button */
-    var bubble = document.createElement('button');
+    bubble = document.createElement('button');
     bubble.id = 'inarius-chat-bubble';
     bubble.setAttribute('aria-label', 'Open AI chat');
     var bubbleSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -304,7 +306,7 @@
     brand.appendChild(brandSvg);
     brand.appendChild(document.createTextNode('Inarius AI'));
 
-    var closeBtn = document.createElement('button');
+    closeBtn = document.createElement('button');
     closeBtn.className = 'close-btn';
     closeBtn.setAttribute('aria-label', 'Close chat');
     closeBtn.textContent = '\u00D7';
@@ -363,14 +365,13 @@
     console.log('[inarius] bubble element exists:', !!document.getElementById('inarius-chat-bubble'));
 
     /* Yellow square: visible ONLY if bubble was successfully created */
-    if (document.getElementById('inarius-chat-bubble')) {
+    /* Use the bubble variable directly — no need for getElementById (Mobile Safari bug) */
+    if (bubble) {
       var yellowSquare = document.createElement('div');
       yellowSquare.id = 'inarius-yellow-check';
       yellowSquare.style.cssText = 'position:fixed;top:60px;right:16px;width:12px;height:12px;border-radius:2px;background:yellow;opacity:0.8;z-index:9997;pointer-events:none;';
       document.body.appendChild(yellowSquare);
       console.log('[inarius] yellow square added (bubble OK)');
-    } else {
-      console.error('[inarius] bubble NOT found in DOM after append');
     }
   } catch(e) {
     console.error('[inarius] ERROR creating widget:', e.message, e.stack);

@@ -231,12 +231,14 @@
   var styleEl = document.createElement('style');
   styleEl.textContent = css;
   document.head.appendChild(styleEl);
+  console.log('[inarius] styles injected');
 
   /* --- Debug indicator (visible dot in top-right corner) --- */
   var debugDot = document.createElement('div');
   debugDot.id = 'inarius-debug-dot';
   debugDot.style.cssText = 'position:fixed;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:#22c55e;z-index:99999;pointer-events:none;box-shadow:0 0 6px rgba(34,197,94,0.6);';
   document.body.appendChild(debugDot);
+  console.log('[inarius] debug dot added');
 
   /* --- Build DOM --- */
   var widget = document.createElement('div');
@@ -269,6 +271,20 @@
     '</div>';
 
   document.body.appendChild(widget);
+  console.log('[inarius] widget appended to body');
+
+  /* --- Red square debug indicator (confirms bubble element exists) --- */
+  var bubbleCheck = document.getElementById('inarius-chat-bubble');
+  if (bubbleCheck) {
+    console.log('[inarius] bubble element found in DOM');
+    var redSquare = document.createElement('div');
+    redSquare.id = 'inarius-bubble-check';
+    redSquare.style.cssText = 'position:fixed;bottom:80px;right:24px;width:56px;height:56px;border-radius:50%;background:rgba(239,68,68,0.5);z-index:9998;pointer-events:none;';
+    document.body.appendChild(redSquare);
+    console.log('[inarius] red square added');
+  } else {
+    console.error('[inarius] bubble element NOT found in DOM');
+  }
 
   /* --- Elements --- */
   var bubble = document.getElementById('inarius-chat-bubble');

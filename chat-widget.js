@@ -6,6 +6,18 @@
 (function () {
   'use strict';
 
+  /* --- Safe storage helper (works in Private Browsing) --- */
+  var _store = {};
+  var _safeStorage = {
+    getItem: function (key) { return _store[key] || null; },
+    setItem: function (key, val) { _store[key] = val; },
+    removeItem: function (key) { delete _store[key]; }
+  };
+  try {
+    typeof sessionStorage !== 'undefined' && sessionStorage.getItem('test');
+    _safeStorage = sessionStorage;
+  } catch (e) { /* use in-memory fallback */ }
+
   /* --- CSS (injected into document, matches site.css tokens) --- */
   var css = [
     '#inarius-chat-widget {',
@@ -220,6 +232,12 @@
   styleEl.textContent = css;
   document.head.appendChild(styleEl);
 
+  /* --- Debug indicator (visible dot in top-right corner) --- */
+  var debugDot = document.createElement('div');
+  debugDot.id = 'inarius-debug-dot';
+  debugDot.style.cssText = 'position:fixed;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:#22c55e;z-index:99999;pointer-events:none;box-shadow:0 0 6px rgba(34,197,94,0.6);';
+  document.body.appendChild(debugDot);
+
   /* --- Build DOM --- */
   var widget = document.createElement('div');
   widget.id = 'inarius-chat-widget';
@@ -342,20 +360,20 @@
     }
   });
 
-  /* --- Persist open state across page loads (session) --- */
-  if (sessionStorage.getItem('inarius-chat-open') === '1') {
+  /* --- Persist open state across page loads (safe storage) --- */
+  if (_safeStorage.getItem('inarius-chat-open') === '1') {
     openPanel();
   }
 
   var origOpen = openPanel;
   openPanel = function() {
     origOpen();
-    sessionStorage.setItem('inarius-chat-open', '1');
+    _safeStorage.setItem('inarius-chat-open', '1');
   };
   var origClose = closePanel;
   closePanel = function() {
     origClose();
-    sessionStorage.removeItem('inarius-chat-open');
+    _safeStorage.removeItem('inarius-chat-open');
   };
 
 })();

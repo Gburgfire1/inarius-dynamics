@@ -241,123 +241,145 @@
   console.log('[inarius] debug dot added');
 
   /* --- Build DOM (using createElement to avoid Mobile Safari innerHTML SVG bug) --- */
-  var widget = document.createElement('div');
-  widget.id = 'inarius-chat-widget';
+  try {
+    var widget = document.createElement('div');
+    widget.id = 'inarius-chat-widget';
 
-  /* Bubble button */
-  var bubble = document.createElement('button');
-  bubble.id = 'inarius-chat-bubble';
-  bubble.setAttribute('aria-label', 'Open AI chat');
-  var bubbleSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  bubbleSvg.setAttribute('width', '26');
-  bubbleSvg.setAttribute('height', '26');
-  bubbleSvg.setAttribute('viewBox', '0 0 24 24');
-  bubbleSvg.setAttribute('fill', 'none');
-  bubbleSvg.setAttribute('stroke', 'currentColor');
-  bubbleSvg.setAttribute('stroke-width', '2');
-  bubbleSvg.setAttribute('stroke-linecap', 'round');
-  bubbleSvg.setAttribute('stroke-linejoin', 'round');
-  var bubblePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  bubblePath.setAttribute('d', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z');
-  bubbleSvg.appendChild(bubblePath);
-  bubble.appendChild(bubbleSvg);
+    /* Bubble button */
+    var bubble = document.createElement('button');
+    bubble.id = 'inarius-chat-bubble';
+    bubble.setAttribute('aria-label', 'Open AI chat');
+    var bubbleSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    bubbleSvg.setAttribute('width', '26');
+    bubbleSvg.setAttribute('height', '26');
+    bubbleSvg.setAttribute('viewBox', '0 0 24 24');
+    bubbleSvg.setAttribute('fill', 'none');
+    bubbleSvg.setAttribute('stroke', 'currentColor');
+    bubbleSvg.setAttribute('stroke-width', '2');
+    bubbleSvg.setAttribute('stroke-linecap', 'round');
+    bubbleSvg.setAttribute('stroke-linejoin', 'round');
+    var bubblePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    bubblePath.setAttribute('d', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z');
+    bubbleSvg.appendChild(bubblePath);
+    bubble.appendChild(bubbleSvg);
+    console.log('[inarius] bubble SVG appended');
 
-  /* Panel */
-  var panel = document.createElement('div');
-  panel.id = 'inarius-chat-panel';
+    /* Panel */
+    var panel = document.createElement('div');
+    panel.id = 'inarius-chat-panel';
 
-  /* Header */
-  var header = document.createElement('div');
-  header.id = 'inarius-chat-header';
+    /* Header */
+    var header = document.createElement('div');
+    header.id = 'inarius-chat-header';
 
-  var brand = document.createElement('span');
-  brand.className = 'widget-brand';
+    var brand = document.createElement('span');
+    brand.className = 'widget-brand';
 
-  var brandSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  brandSvg.setAttribute('width', '20');
-  brandSvg.setAttribute('height', '20');
-  brandSvg.setAttribute('viewBox', '0 0 42 42');
-  brandSvg.setAttribute('fill', 'none');
-  var brandCircle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  brandCircle1.setAttribute('cx', '21');
-  brandCircle1.setAttribute('cy', '21');
-  brandCircle1.setAttribute('r', '18');
-  brandCircle1.setAttribute('fill', '#3b82f6');
-  brandCircle1.setAttribute('fill-opacity', '0.15');
-  brandCircle1.setAttribute('stroke', '#3b82f6');
-  brandCircle1.setAttribute('stroke-width', '1.5');
-  var brandCircle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  brandCircle2.setAttribute('cx', '21');
-  brandCircle2.setAttribute('cy', '21');
-  brandCircle2.setAttribute('r', '8');
-  brandCircle2.setAttribute('fill', '#3b82f6');
-  var brandCircle3 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  brandCircle3.setAttribute('cx', '21');
-  brandCircle3.setAttribute('cy', '21');
-  brandCircle3.setAttribute('r', '3.5');
-  brandCircle3.setAttribute('fill', '#070b12');
-  brandSvg.appendChild(brandCircle1);
-  brandSvg.appendChild(brandCircle2);
-  brandSvg.appendChild(brandCircle3);
-  brand.appendChild(brandSvg);
-  brand.appendChild(document.createTextNode('Inarius AI'));
+    var brandSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    brandSvg.setAttribute('width', '20');
+    brandSvg.setAttribute('height', '20');
+    brandSvg.setAttribute('viewBox', '0 0 42 42');
+    brandSvg.setAttribute('fill', 'none');
+    var brandCircle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    brandCircle1.setAttribute('cx', '21');
+    brandCircle1.setAttribute('cy', '21');
+    brandCircle1.setAttribute('r', '18');
+    brandCircle1.setAttribute('fill', '#3b82f6');
+    brandCircle1.setAttribute('fill-opacity', '0.15');
+    brandCircle1.setAttribute('stroke', '#3b82f6');
+    brandCircle1.setAttribute('stroke-width', '1.5');
+    var brandCircle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    brandCircle2.setAttribute('cx', '21');
+    brandCircle2.setAttribute('cy', '21');
+    brandCircle2.setAttribute('r', '8');
+    brandCircle2.setAttribute('fill', '#3b82f6');
+    var brandCircle3 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    brandCircle3.setAttribute('cx', '21');
+    brandCircle3.setAttribute('cy', '21');
+    brandCircle3.setAttribute('r', '3.5');
+    brandCircle3.setAttribute('fill', '#070b12');
+    brandSvg.appendChild(brandCircle1);
+    brandSvg.appendChild(brandCircle2);
+    brandSvg.appendChild(brandCircle3);
+    brand.appendChild(brandSvg);
+    brand.appendChild(document.createTextNode('Inarius AI'));
 
-  var closeBtn = document.createElement('button');
-  closeBtn.className = 'close-btn';
-  closeBtn.setAttribute('aria-label', 'Close chat');
-  closeBtn.textContent = '\u00D7';
+    var closeBtn = document.createElement('button');
+    closeBtn.className = 'close-btn';
+    closeBtn.setAttribute('aria-label', 'Close chat');
+    closeBtn.textContent = '\u00D7';
 
-  header.appendChild(brand);
-  header.appendChild(closeBtn);
+    header.appendChild(brand);
+    header.appendChild(closeBtn);
 
-  /* Messages area */
-  var messages = document.createElement('div');
-  messages.id = 'inarius-chat-messages';
+    /* Messages area */
+    var messages = document.createElement('div');
+    messages.id = 'inarius-chat-messages';
 
-  /* Input row */
-  var inputRow = document.createElement('div');
-  inputRow.id = 'inarius-chat-input-row';
+    /* Input row */
+    var inputRow = document.createElement('div');
+    inputRow.id = 'inarius-chat-input-row';
 
-  var input = document.createElement('input');
-  input.id = 'inarius-chat-input';
-  input.type = 'text';
-  input.placeholder = 'Ask about Inarius Dynamics...';
-  input.setAttribute('autocomplete', 'off');
+    var input = document.createElement('input');
+    input.id = 'inarius-chat-input';
+    input.type = 'text';
+    input.placeholder = 'Ask about Inarius Dynamics...';
+    input.setAttribute('autocomplete', 'off');
 
-  var sendBtn = document.createElement('button');
-  sendBtn.id = 'inarius-chat-send';
-  sendBtn.setAttribute('aria-label', 'Send');
-  var sendSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  sendSvg.setAttribute('width', '18');
-  sendSvg.setAttribute('height', '18');
-  sendSvg.setAttribute('viewBox', '0 0 24 24');
-  sendSvg.setAttribute('fill', 'none');
-  sendSvg.setAttribute('stroke', 'currentColor');
-  sendSvg.setAttribute('stroke-width', '2.5');
-  sendSvg.setAttribute('stroke-linecap', 'round');
-  sendSvg.setAttribute('stroke-linejoin', 'round');
-  var sendLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-  sendLine.setAttribute('x1', '22');
-  sendLine.setAttribute('y1', '2');
-  sendLine.setAttribute('x2', '11');
-  sendLine.setAttribute('y2', '13');
-  var sendPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-  sendPoly.setAttribute('points', '22 2 15 22 11 13 2 9 22 2');
-  sendSvg.appendChild(sendLine);
-  sendSvg.appendChild(sendPoly);
-  sendBtn.appendChild(sendSvg);
+    var sendBtn = document.createElement('button');
+    sendBtn.id = 'inarius-chat-send';
+    sendBtn.setAttribute('aria-label', 'Send');
+    var sendSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    sendSvg.setAttribute('width', '18');
+    sendSvg.setAttribute('height', '18');
+    sendSvg.setAttribute('viewBox', '0 0 24 24');
+    sendSvg.setAttribute('fill', 'none');
+    sendSvg.setAttribute('stroke', 'currentColor');
+    sendSvg.setAttribute('stroke-width', '2.5');
+    sendSvg.setAttribute('stroke-linecap', 'round');
+    sendSvg.setAttribute('stroke-linejoin', 'round');
+    var sendLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    sendLine.setAttribute('x1', '22');
+    sendLine.setAttribute('y1', '2');
+    sendLine.setAttribute('x2', '11');
+    sendLine.setAttribute('y2', '13');
+    var sendPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    sendPoly.setAttribute('points', '22 2 15 22 11 13 2 9 22 2');
+    sendSvg.appendChild(sendLine);
+    sendSvg.appendChild(sendPoly);
+    sendBtn.appendChild(sendSvg);
 
-  inputRow.appendChild(input);
-  inputRow.appendChild(sendBtn);
-  panel.appendChild(header);
-  panel.appendChild(messages);
-  panel.appendChild(inputRow);
-  widget.appendChild(bubble);
-  widget.appendChild(panel);
+    inputRow.appendChild(input);
+    inputRow.appendChild(sendBtn);
+    panel.appendChild(header);
+    panel.appendChild(messages);
+    panel.appendChild(inputRow);
+    widget.appendChild(bubble);
+    console.log('[inarius] bubble added to widget');
+    widget.appendChild(panel);
 
-  document.body.appendChild(widget);
-  console.log('[inarius] widget appended to body');
-  console.log('[inarius] bubble element exists:', !!document.getElementById('inarius-chat-bubble'));
+    document.body.appendChild(widget);
+    console.log('[inarius] widget appended to body');
+    console.log('[inarius] bubble element exists:', !!document.getElementById('inarius-chat-bubble'));
+
+    /* Yellow square: visible ONLY if bubble was successfully created */
+    if (document.getElementById('inarius-chat-bubble')) {
+      var yellowSquare = document.createElement('div');
+      yellowSquare.id = 'inarius-yellow-check';
+      yellowSquare.style.cssText = 'position:fixed;top:60px;right:16px;width:12px;height:12px;border-radius:2px;background:yellow;opacity:0.8;z-index:9997;pointer-events:none;';
+      document.body.appendChild(yellowSquare);
+      console.log('[inarius] yellow square added (bubble OK)');
+    } else {
+      console.error('[inarius] bubble NOT found in DOM after append');
+    }
+  } catch(e) {
+    console.error('[inarius] ERROR creating widget:', e.message, e.stack);
+    /* Red X: visible if script fails */
+    var errorX = document.createElement('div');
+    errorX.style.cssText = 'position:fixed;top:40px;right:8px;width:12px;height:12px;border-radius:50%;background:#ef4444;z-index:99999;pointer-events:none;';
+    document.body.appendChild(errorX);
+    console.error('[inarius] error indicator added');
+  }
 
   /* --- Elements (already declared above via createElement) --- */
   var sendBtn = document.getElementById('inarius-chat-send');

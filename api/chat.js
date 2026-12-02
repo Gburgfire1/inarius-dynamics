@@ -85,10 +85,16 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  var body = {};
-  try {
-    body = JSON.parse(req.body || "{}");
-  } catch (err) {
+  var body = await new Promise(function(resolve, reject) {
+    var chunks = [];
+    req.on("data", function(chunk) { chunks.push(chunk); });
+    req.on("end", function() {
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString())); }
+      catch (e) { resolve({}); }
+    });
+    req.on("error", reject);
+  });
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
     send(res, 400, { ok: false, error: "Invalid JSON" });
     return;
   }

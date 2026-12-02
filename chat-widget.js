@@ -1,156 +1,217 @@
 /* ============================================================
-   Inarius AI Chat Widget — include via <script src="/chat-widget.js"></script>
+   Inarius AI Chat Widget — matches site design system (site.css)
+   Include via: <script src="/chat-widget.js"></script>
    ============================================================ */
 
 (function () {
   'use strict';
 
-  /* --- CSS (injected into document) --- */
+  /* --- CSS (injected into document, matches site.css tokens) --- */
   var css = [
     '#inarius-chat-widget {',
     '  position: fixed;',
     '  bottom: 24px;',
     '  right: 24px;',
     '  z-index: 9999;',
-    '  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;',
+    '  font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif;',
     '}',
+
+    /* --- Chat bubble (floating button) --- */
     '#inarius-chat-bubble {',
-    '  width: 60px;',
-    '  height: 60px;',
+    '  width: 56px;',
+    '  height: 56px;',
     '  border-radius: 50%;',
-    '  background: linear-gradient(135deg, #00d4ff, #0088cc);',
-    '  border: none;',
+    '  background: #2563eb;',
+    '  border: 1.5px solid rgba(255, 255, 255, 0.12);',
     '  cursor: pointer;',
     '  display: flex;',
     '  align-items: center;',
     '  justify-content: center;',
-    '  box-shadow: 0 4px 20px rgba(0, 212, 255, 0.4);',
-    '  transition: transform 0.2s, box-shadow 0.2s;',
-    '  color: #070b12;',
-    '  font-size: 24px;',
+    '  box-shadow: 0 8px 32px -12px rgba(37, 99, 235, 0.7);',
+    '  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;',
+    '  color: #fff;',
+    '  padding: 0;',
     '}',
     '#inarius-chat-bubble:hover {',
-    '  transform: scale(1.08);',
-    '  box-shadow: 0 6px 28px rgba(0, 212, 255, 0.6);',
+    '  transform: scale(1.06);',
+    '  box-shadow: 0 12px 40px -12px rgba(37, 99, 235, 0.85);',
+    '  background: #1d4ed8;',
     '}',
+    '#inarius-chat-bubble:active {',
+    '  transform: scale(0.97);',
+    '}',
+
+    /* --- Chat panel (hidden by default) --- */
     '#inarius-chat-panel {',
     '  display: none;',
     '  position: fixed;',
-    '  bottom: 100px;',
+    '  bottom: 96px;',
     '  right: 24px;',
     '  width: 380px;',
+    '  max-width: calc(100vw - 48px);',
     '  max-height: 520px;',
-    '  height: 80vh;',
-    '  background: #0a0f1a;',
-    '  border: 1px solid rgba(0, 212, 255, 0.2);',
-    '  border-radius: 16px;',
-    '  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);',
+    '  height: 75vh;',
+    '  background: rgba(255, 255, 255, 0.035);',
+    '  border: 1px solid rgba(255, 255, 255, 0.1);',
+    '  border-radius: 22px;',
+    '  box-shadow: 0 30px 70px -36px rgba(0, 0, 0, 0.85);',
     '  flex-direction: column;',
     '  overflow: hidden;',
     '}',
     '#inarius-chat-panel.is-open {',
     '  display: flex;',
     '}',
+
+    /* --- Header bar --- */
     '#inarius-chat-header {',
     '  display: flex;',
     '  align-items: center;',
     '  justify-content: space-between;',
     '  padding: 14px 18px;',
-    '  background: rgba(0, 212, 255, 0.08);',
-    '  border-bottom: 1px solid rgba(0, 212, 255, 0.15);',
-    '  color: #00d4ff;',
-    '  font-size: 15px;',
+    '  background: rgba(255, 255, 255, 0.03);',
+    '  border-bottom: 1px solid rgba(255, 255, 255, 0.1);',
+    '  color: #eef3f8;',
+    '  font-size: 0.92rem;',
     '  font-weight: 600;',
+    '  letter-spacing: 0.02em;',
+    '  flex-shrink: 0;',
+    '}',
+    '#inarius-chat-header .widget-brand {',
+    '  display: flex;',
+    '  align-items: center;',
+    '  gap: 8px;',
+    '}',
+    '#inarius-chat-header .widget-brand svg {',
+    '  width: 20px;',
+    '  height: 20px;',
+    '  flex-shrink: 0;',
     '}',
     '#inarius-chat-header .close-btn {',
     '  background: none;',
     '  border: none;',
-    '  color: #00d4ff;',
-    '  font-size: 20px;',
+    '  color: #b7c6d8;',
+    '  font-size: 22px;',
     '  cursor: pointer;',
     '  padding: 0 4px;',
     '  line-height: 1;',
+    '  width: 32px;',
+    '  height: 32px;',
+    '  display: flex;',
+    '  align-items: center;',
+    '  justify-content: center;',
+    '  border-radius: 8px;',
+    '  transition: background 0.15s, color 0.15s;',
     '}',
+    '#inarius-chat-header .close-btn:hover {',
+    '  background: rgba(255, 255, 255, 0.06);',
+    '  color: #eef3f8;',
+    '}',
+
+    /* --- Messages area --- */
     '#inarius-chat-messages {',
     '  flex: 1;',
     '  overflow-y: auto;',
     '  padding: 16px;',
     '  display: flex;',
     '  flex-direction: column;',
-    '  gap: 12px;',
+    '  gap: 10px;',
+    '  min-height: 0;',
     '}',
     '#inarius-chat-messages::-webkit-scrollbar { width: 5px; }',
     '#inarius-chat-messages::-webkit-scrollbar-track { background: transparent; }',
-    '#inarius-chat-messages::-webkit-scrollbar-thumb { background: rgba(0,212,255,0.3); border-radius: 3px; }',
+    '#inarius-chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }',
+
+    /* --- Message bubbles --- */
     '.inarius-msg {',
     '  max-width: 85%;',
     '  padding: 10px 14px;',
-    '  border-radius: 14px;',
-    '  font-size: 14px;',
-    '  line-height: 1.5;',
+    '  border-radius: 16px;',
+    '  font-size: 0.92rem;',
+    '  line-height: 1.55;',
     '  word-wrap: break-word;',
     '}',
     '.inarius-msg.bot {',
     '  align-self: flex-start;',
-    '  background: rgba(0, 212, 255, 0.1);',
-    '  border: 1px solid rgba(0, 212, 255, 0.15);',
-    '  color: #c8e6ff;',
+    '  background: rgba(59, 130, 246, 0.14);',
+    '  border: 1px solid rgba(59, 130, 246, 0.22);',
+    '  color: #eef3f8;',
     '  border-bottom-left-radius: 4px;',
     '}',
     '.inarius-msg.user {',
     '  align-self: flex-end;',
-    '  background: linear-gradient(135deg, #00d4ff, #0088cc);',
-    '  color: #070b12;',
+    '  background: #2563eb;',
+    '  color: #fff;',
     '  border-bottom-right-radius: 4px;',
     '}',
     '.inarius-msg.typing {',
-    '  color: #667788;',
+    '  color: #8ea3ba;',
     '  font-style: italic;',
     '}',
+
+    /* --- Input row --- */
     '#inarius-chat-input-row {',
     '  display: flex;',
     '  padding: 12px;',
-    '  border-top: 1px solid rgba(0, 212, 255, 0.15);',
+    '  border-top: 1px solid rgba(255, 255, 255, 0.1);',
     '  gap: 8px;',
+    '  flex-shrink: 0;',
     '}',
     '#inarius-chat-input {',
     '  flex: 1;',
     '  padding: 10px 14px;',
-    '  background: rgba(255, 255, 255, 0.06);',
-    '  border: 1px solid rgba(0, 212, 255, 0.2);',
-    '  border-radius: 24px;',
-    '  color: #c8e6ff;',
-    '  font-size: 14px;',
+    '  background: rgba(255, 255, 255, 0.04);',
+    '  border: 1px solid rgba(255, 255, 255, 0.16);',
+    '  border-radius: 999px;',
+    '  color: #eef3f8;',
+    '  font-size: 0.95rem;',
     '  font-family: inherit;',
     '  outline: none;',
+    '  transition: border-color 0.2s;',
     '}',
-    '#inarius-chat-input::placeholder { color: #556677; }',
-    '#inarius-chat-input:focus { border-color: #00d4ff; }',
+    '#inarius-chat-input::placeholder { color: #8ea3ba; }',
+    '#inarius-chat-input:focus { border-color: rgba(126, 235, 255, 0.55); }',
     '#inarius-chat-send {',
     '  width: 40px;',
     '  height: 40px;',
     '  border-radius: 50%;',
-    '  background: linear-gradient(135deg, #00d4ff, #0088cc);',
-    '  border: none;',
+    '  background: #2563eb;',
+    '  border: 1px solid rgba(255, 255, 255, 0.12);',
     '  cursor: pointer;',
     '  display: flex;',
     '  align-items: center;',
     '  justify-content: center;',
-    '  color: #070b12;',
+    '  color: #fff;',
     '  font-size: 18px;',
-    '  transition: opacity 0.2s;',
+    '  transition: background 0.2s ease, opacity 0.2s;',
+    '  padding: 0;',
     '}',
-    '#inarius-chat-send:hover { opacity: 0.85; }',
+    '#inarius-chat-send:hover { background: #1d4ed8; }',
     '#inarius-chat-send:disabled { opacity: 0.4; cursor: default; }',
+
+    /* --- Mobile --- */
     '@media (max-width: 480px) {',
-    '  #inarius-chat-panel {',
-    '    right: 8px;',
-    '    bottom: 90px;',
-    '    width: calc(100vw - 16px);',
-    '    max-height: 70vh;',
-    '    border-radius: 12px;',
+    '  #inarius-chat-widget {',
+    '    bottom: 16px;',
+    '    right: 16px;',
     '  }',
-    '  #inarius-chat-widget { bottom: 16px; right: 16px; }',
+    '  #inarius-chat-bubble {',
+    '    width: 52px;',
+    '    height: 52px;',
+    '  }',
+    '  #inarius-chat-panel {',
+    '    right: 12px;',
+    '    bottom: 76px;',
+    '    width: calc(100vw - 24px);',
+    '    max-width: calc(100vw - 24px);',
+    '    max-height: calc(100vh - 100px);',
+    '    border-radius: 18px;',
+    '  }',
+    '  #inarius-chat-header { padding: 12px 14px; font-size: 0.88rem; }',
+    '  #inarius-chat-messages { padding: 12px; }',
+    '  .inarius-msg { font-size: 0.9rem; padding: 9px 12px; max-width: 88%; }',
+    '  #inarius-chat-input { font-size: 16px; padding: 10px 12px; }',
+    '  #inarius-chat-send { width: 38px; height: 38px; }',
+    '  #inarius-chat-input-row { padding: 10px; }',
     '}'
   ].join('\n');
 
@@ -164,19 +225,28 @@
   widget.id = 'inarius-chat-widget';
   widget.innerHTML =
     '<button id="inarius-chat-bubble" aria-label="Open AI chat">' +
-      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
         '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' +
       '</svg>' +
     '</button>' +
     '<div id="inarius-chat-panel">' +
       '<div id="inarius-chat-header">' +
-        '<span>🤖 Inarius AI Assistant</span>' +
+        '<span class="widget-brand">' +
+          '<svg width="20" height="20" viewBox="0 0 42 42" fill="none">' +
+            '<circle cx="21" cy="21" r="18" fill="#3b82f6" fill-opacity="0.15" stroke="#3b82f6" stroke-width="1.5"/>' +
+            '<circle cx="21" cy="21" r="8" fill="#3b82f6"/>' +
+            '<circle cx="21" cy="21" r="3.5" fill="#070b12"/>' +
+          '</svg>' +
+          'Inarius AI' +
+        '</span>' +
         '<button class="close-btn" aria-label="Close chat">&times;</button>' +
       '</div>' +
       '<div id="inarius-chat-messages"></div>' +
       '<div id="inarius-chat-input-row">' +
         '<input id="inarius-chat-input" type="text" placeholder="Ask about Inarius Dynamics..." autocomplete="off" />' +
-        '<button id="inarius-chat-send" aria-label="Send">➤</button>' +
+        '<button id="inarius-chat-send" aria-label="Send">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>' +
+        '</button>' +
       '</div>' +
     '</div>';
 

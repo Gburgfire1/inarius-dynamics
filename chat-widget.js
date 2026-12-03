@@ -1,176 +1,247 @@
-/* ============================================================
-   Inarius AI Chat Widget — CSP-safe (CSS in site.css, class toggles)
-   Include via: <script src="/chat-widget.js"></script>
-   ============================================================ */
-
+/* Inarius AI chat widget.
+   CSP-safe on purpose: all styling is in /site.css, and this file only
+   toggles classes and attributes. Do not inject <style> or set element.style;
+   the site CSP (style-src 'self'; style-src-attr 'none') blocks both.
+   Replies come from /api/chat (same origin), which forwards to the
+   Inarius chat gateway on Nick's Mac. */
 (function () {
-  'use strict';
+    'use strict';
 
-  /* --- Safe storage helper (works in Private Browsing) --- */
-  var _store = {};
-  var _safeStorage = {
-    getItem: function (key) { return _store[key] || null; },
-    setItem: function (key, val) { _store[key] = val; },
-    removeItem: function (key) { delete _store[key]; }
-  };
-  try {
-    typeof sessionStorage !== 'undefined' && sessionStorage.getItem('test');
-    _safeStorage = sessionStorage;
-  } catch (e) { /* use in-memory fallback */ }
+    if (document.getElementById('chat-widget')) return;
 
-  /* --- Build DOM (createElement only, no innerHTML) --- */
-  var bubble, closeBtn, panel, input, sendBtn, messages;
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    var STORE_KEY = 'inarius-chat-history';
+    var MAX_HISTORY = 12;
+    var MAX_LEN = 1000;
+    var CONTACT_TEXT = 'Please use the contact page: https://www.inariusdynamics.com/contact.html';
 
-  try {
-    var widget = document.createElement('div');
-    widget.id = 'inarius-chat-widget';
+    function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text) node.textContent = text;
+        return node;
+    }
 
-    /* Bubble button — text emoji (Mobile Safari SVG issue avoided) */
-    bubble = document.createElement('button');
-    bubble.id = 'inarius-chat-bubble';
-    bubble.setAttribute('aria-label', 'Open AI chat');
-    bubble.textContent = '\uD83D\uDCAC'; /* 💬 */
+    function icon(className, paths) {
+        var svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        svg.setAttribute('class', className);
+        paths.forEach(function (d) {
+            var path = document.createElementNS(SVG_NS, 'path');
+            path.setAttribute('d', d);
+            svg.appendChild(path);
+        });
+        return svg;
+    }
 
-    /* Panel */
-    panel = document.createElement('div');
-    panel.id = 'inarius-chat-panel';
+    var store = {
+        get: function () {
+            try {
+                var raw = window.sessionStorage.getItem(STORE_KEY);
+                var list = raw ? JSON.parse(raw) : [];
+                return Array.isArray(list) ? list.slice(-MAX_HISTORY) : [];
+            } catch (e) {
+                return [];
+            }
+        },
+        set: function (list) {
+            try {
+                window.sessionStorage.setItem(STORE_KEY, JSON.stringify(list.slice(-MAX_HISTORY)));
+            } catch (e) { /* private mode: keep it in memory only */ }
+        }
+    };
 
-    /* Header */
-    var header = document.createElement('div');
-    header.id = 'inarius-chat-header';
+    /* ---- Build the DOM ---- */
+    var widget = el('div', 'chat-widget');
+    widget.id = 'chat-widget';
 
-    var brand = document.createElement('span');
-    brand.className = 'widget-brand';
-    brand.textContent = 'ID Inarius AI';
+    var panel = el('div', 'chat-panel');
+    panel.id = 'chat-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-labelledby', 'chat-title');
+    panel.setAttribute('aria-describedby', 'chat-subtitle');
 
-    closeBtn = document.createElement('button');
-    closeBtn.className = 'close-btn';
+    var header = el('div', 'chat-header');
+    var heading = el('div');
+    var title = el('h2', 'chat-title', 'Inarius AI');
+    title.id = 'chat-title';
+    var subtitle = el('p', 'chat-subtitle', 'Ask about our services and products');
+    subtitle.id = 'chat-subtitle';
+    heading.appendChild(title);
+    heading.appendChild(subtitle);
+
+    var closeBtn = el('button', 'chat-close', '\u00D7');
+    closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', 'Close chat');
-    closeBtn.textContent = '\u00D7';
-
-    header.appendChild(brand);
+    header.appendChild(heading);
     header.appendChild(closeBtn);
 
-    /* Messages area */
-    messages = document.createElement('div');
-    messages.id = 'inarius-chat-messages';
+    var log = el('div', 'chat-log');
+    log.id = 'chat-log';
+    log.setAttribute('role', 'log');
+    log.setAttribute('aria-live', 'polite');
+    log.setAttribute('aria-relevant', 'additions');
+    log.setAttribute('tabindex', '0');
+    log.setAttribute('aria-label', 'Chat messages');
 
-    /* Input row */
-    var inputRow = document.createElement('div');
-    inputRow.id = 'inarius-chat-input-row';
-
-    input = document.createElement('input');
-    input.id = 'inarius-chat-input';
+    var form = el('form', 'chat-form');
+    form.setAttribute('novalidate', '');
+    var label = el('label', 'sr-only', 'Your question');
+    label.setAttribute('for', 'chat-input');
+    var input = el('input', 'chat-input');
+    input.id = 'chat-input';
     input.type = 'text';
-    input.placeholder = 'Ask about Inarius Dynamics...';
-    input.setAttribute('autocomplete', 'off');
+    input.name = 'message';
+    input.maxLength = MAX_LEN;
+    input.autocomplete = 'off';
+    input.placeholder = 'Ask about Inarius Dynamics';
+    var sendBtn = el('button', 'chat-send', 'Send');
+    sendBtn.type = 'submit';
+    form.appendChild(label);
+    form.appendChild(input);
+    form.appendChild(sendBtn);
 
-    sendBtn = document.createElement('button');
-    sendBtn.id = 'inarius-chat-send';
-    sendBtn.setAttribute('aria-label', 'Send');
-    sendBtn.textContent = '\u2192';
+    var note = el('p', 'chat-note', 'AI answers can be wrong. For a project or quote, ');
+    var contactLink = el('a', '', 'contact us');
+    contactLink.href = '/contact.html';
+    note.appendChild(contactLink);
+    note.appendChild(document.createTextNode('.'));
 
-    inputRow.appendChild(input);
-    inputRow.appendChild(sendBtn);
     panel.appendChild(header);
-    panel.appendChild(messages);
-    panel.appendChild(inputRow);
-    widget.appendChild(bubble);
+    panel.appendChild(log);
+    panel.appendChild(form);
+    panel.appendChild(note);
+
+    var bubble = el('button', 'chat-bubble');
+    bubble.type = 'button';
+    bubble.setAttribute('aria-label', 'Open chat with Inarius AI');
+    bubble.setAttribute('aria-expanded', 'false');
+    bubble.setAttribute('aria-controls', 'chat-panel');
+    bubble.appendChild(icon('icon-chat', ['M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z']));
+    bubble.appendChild(icon('icon-close', ['M6 6l12 12', 'M18 6L6 18']));
+
     widget.appendChild(panel);
-
+    widget.appendChild(bubble);
     document.body.appendChild(widget);
-  } catch (e) {
-    /* Silent fail — no debug overlays (CSP blocks them anyway) */
-    return;
-  }
 
-  /* --- State --- */
-  var isOpen = false;
-  var history = [];
-  var isLoading = false;
+    /* ---- Messages ---- */
+    var history = store.get();
+    var busy = false;
 
-  /* --- Toggle panel (class toggles only — no element.style) --- */
-  function openPanel() {
-    isOpen = true;
-    panel.classList.add('is-open');
-    bubble.classList.add('is-hidden');
-    input.focus();
-    _safeStorage.setItem('inarius-chat-open', '1');
-  }
-
-  function closePanel() {
-    isOpen = false;
-    panel.classList.remove('is-open');
-    bubble.classList.remove('is-hidden');
-    _safeStorage.removeItem('inarius-chat-open');
-  }
-
-  bubble.addEventListener('click', openPanel);
-  closeBtn.addEventListener('click', closePanel);
-
-  /* --- Add message to UI --- */
-  function addMessage(text, role) {
-    var div = document.createElement('div');
-    div.className = 'inarius-msg ' + role;
-    div.textContent = text;
-    messages.appendChild(div);
-    messages.scrollTop = messages.scrollHeight;
-    return div;
-  }
-
-  /* --- Send message --- */
-  function sendMessage() {
-    var text = input.value.trim();
-    if (!text || isLoading) return;
-
-    addMessage(text, 'user');
-    history.push({ role: 'user', content: text });
-    input.value = '';
-    isLoading = true;
-    sendBtn.disabled = true;
-
-    /* Typing indicator */
-    var typing = addMessage('Thinking...', 'typing');
-
-    fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: text,
-        history: history
-      })
-    })
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-      typing.remove();
-      if (data.ok && data.reply) {
-        addMessage(data.reply, 'bot');
-        history.push({ role: 'assistant', content: data.reply });
-      } else {
-        addMessage(data.error || "I'm having trouble connecting. Please email hello@inariusdynamics.com", 'bot');
-      }
-    })
-    .catch(function () {
-      typing.remove();
-      addMessage("Connection error. Please email hello@inariusdynamics.com", 'bot');
-    })
-    .finally(function () {
-      isLoading = false;
-      sendBtn.disabled = false;
-      input.focus();
-    });
-  }
-
-  sendBtn.addEventListener('click', sendMessage);
-  input.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
+    function addMessage(text, who, pending) {
+        var msg = el('div', 'chat-msg from-' + who + (pending ? ' is-pending' : ''), text);
+        if (who === 'user') {
+            var sr = el('span', 'sr-only', 'You: ');
+            msg.insertBefore(sr, msg.firstChild);
+        }
+        log.appendChild(msg);
+        log.scrollTop = log.scrollHeight;
+        return msg;
     }
-  });
 
-  /* --- Persist open state across page loads --- */
-  if (_safeStorage.getItem('inarius-chat-open') === '1') {
-    openPanel();
-  }
+    addMessage('Hi, I\u2019m Inarius AI. Ask me about Inarius Dynamics: our AI apps, modernization services, and products.', 'bot');
+    history.forEach(function (m) {
+        addMessage(m.content, m.role === 'user' ? 'user' : 'bot');
+    });
+
+    /* ---- Open / close ---- */
+    function isOpen() {
+        return widget.classList.contains('is-open');
+    }
+
+    function openPanel() {
+        widget.classList.add('is-open');
+        bubble.setAttribute('aria-expanded', 'true');
+        bubble.setAttribute('aria-label', 'Close chat with Inarius AI');
+        input.focus();
+    }
+
+    function closePanel(returnFocus) {
+        widget.classList.remove('is-open');
+        bubble.setAttribute('aria-expanded', 'false');
+        bubble.setAttribute('aria-label', 'Open chat with Inarius AI');
+        if (returnFocus) bubble.focus();
+    }
+
+    bubble.addEventListener('click', function () {
+        if (isOpen()) closePanel(true); else openPanel();
+    });
+    closeBtn.addEventListener('click', function () { closePanel(true); });
+
+    document.addEventListener('keydown', function (event) {
+        if (!isOpen()) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closePanel(true);
+            return;
+        }
+        if (event.key !== 'Tab') return;
+        /* Keep Tab inside the panel and its toggle while open */
+        var focusables = [closeBtn, log, input, sendBtn, contactLink, bubble].filter(function (n) {
+            return !n.disabled;
+        });
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (!widget.contains(document.activeElement)) {
+            event.preventDefault();
+            first.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
+
+    /* ---- Send ---- */
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var text = input.value.trim().slice(0, MAX_LEN);
+        if (!text || busy) return;
+
+        busy = true;
+        sendBtn.disabled = true;
+        input.value = '';
+        addMessage(text, 'user');
+        var pending = addMessage('Thinking\u2026', 'bot', true);
+        var sentHistory = history.slice(-MAX_HISTORY);
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 60000) : null;
+
+        fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text, history: sentHistory }),
+            signal: controller ? controller.signal : undefined
+        })
+            .then(function (r) {
+                return r.json().catch(function () { return {}; });
+            })
+            .then(function (data) {
+                var reply = data && typeof data.reply === 'string' && data.reply ? data.reply
+                    : 'The assistant is offline right now. ' + CONTACT_TEXT;
+                pending.remove();
+                addMessage(reply, 'bot');
+                if (data && data.ok) {
+                    history.push({ role: 'user', content: text });
+                    history.push({ role: 'assistant', content: reply });
+                    history = history.slice(-MAX_HISTORY);
+                    store.set(history);
+                }
+            })
+            .catch(function () {
+                pending.remove();
+                addMessage('The assistant is offline right now. ' + CONTACT_TEXT, 'bot');
+            })
+            .then(function () {
+                if (timer) clearTimeout(timer);
+                busy = false;
+                sendBtn.disabled = false;
+                input.focus();
+            });
+    });
 })();

@@ -958,240 +958,254 @@ a.btn-secondary {
 }
 
 /* ============================================================
-   Inarius AI Chat Widget — CSP-safe (no inline styles, no <style> tag)
+   Inarius AI chat widget
+   Built by /chat-widget.js. CSP-safe: every rule lives here.
+   The JS only toggles classes (.is-open) and attributes.
+   Never inject <style> or set element.style: the site CSP has
+   style-src 'self' and style-src-attr 'none'.
    ============================================================ */
 
-/* Widget container — safe-area inset, z-index 40 (below mobile nav at 40) */
-#inarius-chat-widget {
+.chat-widget {
     position: fixed;
-    bottom: max(24px, env(safe-area-inset-bottom));
-    right: max(24px, env(safe-area-inset-right));
-    z-index: 40;
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+    z-index: 25; /* above page content, below the sticky header and mobile menu (30) */
     font-family: var(--font);
 }
 
-/* Chat bubble (floating button) */
-#inarius-chat-bubble {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: #2563eb;
-    border: 1.5px solid rgba(255, 255, 255, 0.12);
-    cursor: pointer;
-    display: flex;
+.chat-bubble {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 32px -12px rgba(37, 99, 235, 0.7);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    color: #fff;
+    width: 56px;
+    height: 56px;
     padding: 0;
-    font-size: 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 14px 36px -14px rgba(59, 130, 246, 0.9);
+    transition: transform 0.2s ease, background 0.2s ease;
 }
 
-#inarius-chat-bubble:hover {
-    transform: scale(1.06);
-    box-shadow: 0 12px 40px -12px rgba(37, 99, 235, 0.85);
-    background: #1d4ed8;
+.chat-bubble:hover {
+    background: var(--blue-hot);
+    transform: translateY(-1px);
 }
 
-#inarius-chat-bubble:active {
-    transform: scale(0.97);
+.chat-bubble svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-/* Hide bubble when panel is open */
-#inarius-chat-bubble.is-hidden {
+.chat-bubble .icon-close {
     display: none;
 }
 
-/* Chat panel (hidden by default) */
-#inarius-chat-panel {
+.chat-widget.is-open .chat-bubble .icon-chat {
     display: none;
-    position: fixed;
-    bottom: max(96px, calc(env(safe-area-inset-bottom) + 72px));
-    right: max(24px, env(safe-area-inset-right));
-    width: 380px;
-    max-width: calc(100vw - 48px);
-    max-height: 520px;
-    height: 75vh;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+}
+
+.chat-widget.is-open .chat-bubble .icon-close {
+    display: block;
+}
+
+.chat-panel {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 72px;
+    width: min(380px, calc(100vw - 40px));
+    height: min(560px, calc(100vh - 140px));
+    height: min(560px, calc(100dvh - 140px));
     flex-direction: column;
     overflow: hidden;
+    background: linear-gradient(var(--card), var(--card)), var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    color: var(--text);
 }
 
-#inarius-chat-panel.is-open {
+.chat-widget.is-open .chat-panel {
     display: flex;
 }
 
-/* Header bar */
-#inarius-chat-header {
+.chat-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 18px;
-    background: rgba(255, 255, 255, 0.03);
+    gap: 12px;
+    padding: 14px 16px;
     border-bottom: 1px solid var(--line);
-    color: var(--text);
-    font-size: 0.92rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    flex-shrink: 0;
 }
 
-#inarius-chat-header .widget-brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--text);
+.chat-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
 }
 
-#inarius-chat-header .widget-brand::before {
-    content: 'ID';
-    color: #2563eb;
-    font-weight: 700;
-    font-size: 14px;
-    margin-right: 4px;
+.chat-subtitle {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--faint);
 }
 
-#inarius-chat-header .close-btn {
-    background: none;
-    border: none;
-    color: var(--muted);
-    font-size: 22px;
-    cursor: pointer;
-    padding: 0 4px;
-    line-height: 1;
-    width: 32px;
-    height: 32px;
-    display: flex;
+.chat-close {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
-    transition: background 0.15s, color 0.15s;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
 }
 
-#inarius-chat-header .close-btn:hover {
-    background: rgba(255, 255, 255, 0.06);
+.chat-close:hover {
+    border-color: var(--line);
     color: var(--text);
 }
 
-/* Messages area */
-#inarius-chat-messages {
+.chat-log {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
-    padding: 16px;
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    min-height: 0;
+    padding: 16px;
 }
 
-#inarius-chat-messages::-webkit-scrollbar { width: 5px; }
-#inarius-chat-messages::-webkit-scrollbar-track { background: transparent; }
-#inarius-chat-messages::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 3px;
-}
-
-/* Message bubbles */
-.inarius-msg {
-    max-width: 85%;
-    padding: 10px 14px;
+.chat-msg {
+    max-width: 88%;
+    padding: 10px 13px;
     border-radius: 16px;
     font-size: 0.92rem;
     line-height: 1.55;
-    word-wrap: break-word;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
-.inarius-msg.bot {
+.chat-msg.from-bot {
     align-self: flex-start;
     background: rgba(59, 130, 246, 0.14);
-    border: 1px solid rgba(59, 130, 246, 0.22);
-    color: var(--text);
+    border: 1px solid rgba(59, 130, 246, 0.24);
     border-bottom-left-radius: 4px;
 }
 
-.inarius-msg.user {
+.chat-msg.from-user {
     align-self: flex-end;
-    background: #2563eb;
+    background: var(--blue);
     color: #fff;
     border-bottom-right-radius: 4px;
 }
 
-.inarius-msg.typing {
+.chat-msg.is-pending {
     color: var(--faint);
     font-style: italic;
 }
 
-/* Input row */
-#inarius-chat-input-row {
+.chat-form {
     display: flex;
+    gap: 8px;
     padding: 12px;
     border-top: 1px solid var(--line);
-    gap: 8px;
-    flex-shrink: 0;
 }
 
-#inarius-chat-input {
+.chat-input {
     flex: 1;
+    min-width: 0;
     padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--line-strong);
     border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
     color: var(--text);
-    font-size: 0.95rem;
-    font-family: inherit;
-    outline: none;
-    transition: border-color 0.2s;
+    font: inherit;
+    font-size: 16px; /* 16px stops iOS zoom on focus */
 }
 
-#inarius-chat-input::placeholder { color: var(--faint); }
-#inarius-chat-input:focus { border-color: rgba(126, 235, 255, 0.55); }
+.chat-input::placeholder {
+    color: var(--faint);
+}
 
-#inarius-chat-send {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: #2563eb;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.chat-input:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 1px;
+}
+
+.chat-send {
+    flex: none;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--blue);
     color: #fff;
-    font-size: 18px;
-    transition: background 0.2s ease, opacity 0.2s;
-    padding: 0;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-#inarius-chat-send:hover { background: #1d4ed8; }
-#inarius-chat-send:disabled { opacity: 0.4; cursor: default; }
+.chat-send:hover {
+    background: var(--blue-hot);
+}
 
-/* Mobile */
+.chat-send:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.chat-note {
+    margin: 0;
+    padding: 0 14px 12px;
+    font-size: 0.74rem;
+    color: var(--faint);
+}
+
+.chat-note a {
+    color: var(--cyan);
+}
+
 @media (max-width: 480px) {
-    #inarius-chat-widget {
-        bottom: max(16px, env(safe-area-inset-bottom));
+    .chat-widget {
         right: max(16px, env(safe-area-inset-right));
+        bottom: max(16px, env(safe-area-inset-bottom));
     }
-    #inarius-chat-bubble {
-        width: 52px;
-        height: 52px;
-        font-size: 22px;
-    }
-    #inarius-chat-panel {
+
+    .chat-panel {
+        position: fixed;
+        left: max(12px, env(safe-area-inset-left));
         right: max(12px, env(safe-area-inset-right));
-        bottom: max(76px, calc(env(safe-area-inset-bottom) + 60px));
-        width: calc(100vw - 24px);
-        max-width: calc(100vw - 24px);
-        max-height: calc(100vh - 100px);
+        bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px);
+        width: auto;
+        height: min(560px, calc(100vh - 150px));
+        height: min(560px, calc(100dvh - 150px));
         border-radius: 18px;
     }
-    #inarius-chat-header { padding: 12px 14px; font-size: 0.88rem; }
-    #inarius-chat-messages { padding: 12px; }
-    .inarius-msg { font-size: 0.9rem; padding: 9px 12px; max-width: 88%; }
-    #inarius-chat-input { font-size: 16px; padding: 10px 12px; }
-    #inarius-chat-send { width: 38px; height: 38px; }
-    #inarius-chat-input-row { padding: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-bubble {
+        transition: none;
+    }
+
+    .chat-bubble:hover {
+        transform: none;
+    }
 }

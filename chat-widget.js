@@ -240,6 +240,14 @@
   document.body.appendChild(debugDot);
   console.log('[inarius] debug dot added');
 
+  /* LARGE VISIBLE DIAGNOSTIC: "SCRIPT OK" text at top-center — impossible to miss */
+  var scriptOk = document.createElement('div');
+  scriptOk.id = 'inarius-script-ok';
+  scriptOk.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;font-weight:bold;color:#ef4444;z-index:999999;pointer-events:none;text-align:center;background:rgba(0,0,0,0.8);padding:16px 24px;border-radius:12px;';
+  scriptOk.textContent = 'INARIUS SCRIPT OK';
+  document.body.appendChild(scriptOk);
+  console.log('[inarius] SCRIPT OK overlay added');
+
   /* Purple square: appears immediately after green dot (confirms script continues past line 241) */
   var purpleSquare = document.createElement('div');
   purpleSquare.style.cssText = 'position:fixed;top:80px;right:8px;width:12px;height:12px;border-radius:2px;background:#a855f7;opacity:0.8;z-index:9996;pointer-events:none;';

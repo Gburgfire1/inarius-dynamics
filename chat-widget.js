@@ -253,30 +253,12 @@
     var widget = document.createElement('div');
     widget.id = 'inarius-chat-widget';
 
-    /* Bubble button */
+    /* Bubble button — use text emoji instead of SVG (Mobile Safari fails to render <button> with SVG children) */
     bubble = document.createElement('button');
     bubble.id = 'inarius-chat-bubble';
     bubble.setAttribute('aria-label', 'Open AI chat');
-    var bubbleSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    bubbleSvg.setAttribute('width', '26');
-    bubbleSvg.setAttribute('height', '26');
-    bubbleSvg.setAttribute('viewBox', '0 0 24 24');
-    bubbleSvg.setAttribute('fill', 'none');
-    bubbleSvg.setAttribute('stroke', 'currentColor');
-    bubbleSvg.setAttribute('stroke-width', '2');
-    bubbleSvg.setAttribute('stroke-linecap', 'round');
-    bubbleSvg.setAttribute('stroke-linejoin', 'round');
-    var bubblePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    bubblePath.setAttribute('d', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z');
-    bubbleSvg.appendChild(bubblePath);
-    bubble.appendChild(bubbleSvg);
-    console.log('[inarius] bubble SVG appended');
-
-    /* Orange square: appears immediately after bubble is created (confirms bubble creation succeeds) */
-    var orangeSquare = document.createElement('div');
-    orangeSquare.style.cssText = 'position:fixed;top:100px;right:8px;width:12px;height:12px;border-radius:2px;background:#f97316;opacity:0.8;z-index:9996;pointer-events:none;';
-    document.body.appendChild(orangeSquare);
-    console.log('[inarius] orange square added (bubble created)');
+    bubble.textContent = '\uD83D\uDCAC'; /* 💬 chat bubble emoji */
+    console.log('[inarius] bubble text emoji set');
 
     /* Panel */
     var panel = document.createElement('div');

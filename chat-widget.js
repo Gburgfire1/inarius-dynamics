@@ -271,34 +271,13 @@
     var brand = document.createElement('span');
     brand.className = 'widget-brand';
 
-    var brandSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    brandSvg.setAttribute('width', '20');
-    brandSvg.setAttribute('height', '20');
-    brandSvg.setAttribute('viewBox', '0 0 42 42');
-    brandSvg.setAttribute('fill', 'none');
-    var brandCircle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    brandCircle1.setAttribute('cx', '21');
-    brandCircle1.setAttribute('cy', '21');
-    brandCircle1.setAttribute('r', '18');
-    brandCircle1.setAttribute('fill', '#3b82f6');
-    brandCircle1.setAttribute('fill-opacity', '0.15');
-    brandCircle1.setAttribute('stroke', '#3b82f6');
-    brandCircle1.setAttribute('stroke-width', '1.5');
-    var brandCircle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    brandCircle2.setAttribute('cx', '21');
-    brandCircle2.setAttribute('cy', '21');
-    brandCircle2.setAttribute('r', '8');
-    brandCircle2.setAttribute('fill', '#3b82f6');
-    var brandCircle3 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    brandCircle3.setAttribute('cx', '21');
-    brandCircle3.setAttribute('cy', '21');
-    brandCircle3.setAttribute('r', '3.5');
-    brandCircle3.setAttribute('fill', '#070b12');
-    brandSvg.appendChild(brandCircle1);
-    brandSvg.appendChild(brandCircle2);
-    brandSvg.appendChild(brandCircle3);
-    brand.appendChild(brandSvg);
-    brand.appendChild(document.createTextNode('Inarius AI'));
+    /* Brand: text "ID" instead of SVG (Mobile Safari fails on createElementNS for SVG) */
+    brand.textContent = 'ID';
+    brand.style.color = '#2563eb';
+    brand.style.fontWeight = 'bold';
+    brand.style.fontSize = '14px';
+    brand.style.marginRight = '8px';
+    brand.appendChild(document.createTextNode(' Inarius AI'));
 
     closeBtn = document.createElement('button');
     closeBtn.className = 'close-btn';
@@ -325,25 +304,7 @@
     var sendBtn = document.createElement('button');
     sendBtn.id = 'inarius-chat-send';
     sendBtn.setAttribute('aria-label', 'Send');
-    var sendSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    sendSvg.setAttribute('width', '18');
-    sendSvg.setAttribute('height', '18');
-    sendSvg.setAttribute('viewBox', '0 0 24 24');
-    sendSvg.setAttribute('fill', 'none');
-    sendSvg.setAttribute('stroke', 'currentColor');
-    sendSvg.setAttribute('stroke-width', '2.5');
-    sendSvg.setAttribute('stroke-linecap', 'round');
-    sendSvg.setAttribute('stroke-linejoin', 'round');
-    var sendLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    sendLine.setAttribute('x1', '22');
-    sendLine.setAttribute('y1', '2');
-    sendLine.setAttribute('x2', '11');
-    sendLine.setAttribute('y2', '13');
-    var sendPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-    sendPoly.setAttribute('points', '22 2 15 22 11 13 2 9 22 2');
-    sendSvg.appendChild(sendLine);
-    sendSvg.appendChild(sendPoly);
-    sendBtn.appendChild(sendSvg);
+    sendBtn.textContent = '→';
 
     inputRow.appendChild(input);
     inputRow.appendChild(sendBtn);

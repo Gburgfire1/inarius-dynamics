@@ -6,6 +6,9 @@
     { "source": "/openclaw/privacy", "destination": "/openclaw/privacy.html" },
     { "source": "/openclaw/terms", "destination": "/openclaw/terms.html" }
   ],
+  "functions": {
+    "api/chat.js": { "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/(.*)",

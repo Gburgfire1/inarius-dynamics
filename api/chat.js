@@ -1,63 +1,36 @@
 /**
- * AI Chat endpoint — proxies messages to local Splash instance.
+ * /api/chat — the website chat bubble's backend.
  *
- * Environment variables (Vercel project settings):
- *   SPLASH_URL    — Local Splash API URL (default: http://127.0.0.1:8012)
- *   SPLASH_MODEL  — Model ID (default: mlx-community/Qwen3.6-35B-A3B-4bit)
- *   ADMIN_EMAIL   — Where unhandled queries are forwarded (default: nbstefany87@gmail.com)
+ * Forwards a visitor's question to the Inarius chat gateway on Nick's Mac
+ * (which adds the business-only system prompt and calls the local Splash model).
+ * Vercel cannot reach 127.0.0.1 on the Mac, so the gateway is published over
+ * Tailscale Funnel and protected by a shared secret.
+ *
+ * Environment variables (Vercel project settings, Preview + Production):
+ *   SPLASH_GATEWAY_URL    — e.g. https://<mac>.<tailnet>.ts.net:10000/chat
+ *   SPLASH_GATEWAY_SECRET — shared secret, sent as X-Inarius-Gateway-Key
+ *
+ * Never put the gateway URL or secret in browser JS.
  */
 
-var TO = process.env.ADMIN_EMAIL || "nbstefany87@gmail.com";
-var SPLASH_URL = process.env.SPLASH_URL || "http://127.0.0.1:8012";
-var MODEL = process.env.SPLASH_MODEL || "mlx-community/Qwen3.6-35B-A3B-4bit";
-
-var SYSTEM_PROMPT = [
-  "You are Inarius AI, the virtual assistant for Inarius Dynamics (inariusdynamics.com).",
-  "",
-  "ABOUT INARIUS DYNAMICS:",
-  "Inarius Dynamics builds original technology for public safety, small business, and enterprise. We also modernize legacy databases, build custom applications, and integrate AI and Super Intelligence (SI) into real-world workflows.",
-  "",
-  "SERVICES:",
-  "1. Legacy Database Modernization — Migrate and modernize aging database systems",
-  "2. Custom Application Development — Build tailored software solutions",
-  "3. AI & Super Intelligence Integration — Embed AI/SI into business workflows",
-  "4. Smart Inline Digital Repositories — Design intelligent data storage systems",
-  "5. AI-Powered Search — Intelligent search and retrieval systems",
-  "6. Analytics & Reporting — Data-driven insights and dashboards",
-  "7. No-Install Security Solutions — Lightweight, deployable security tools",
-  "",
-  "PRODUCTS:",
-  "- FurianES: Testing and evaluation platform (in development)",
-  "- Furian EMS: Emergency management system (in development)",
-  "- FireLine Scan: Fire service scanning tool (in development)",
-  "- ShopLine: AI phone receptionist for auto repair shops (live — booking demos available)",
-  "- BCFD Docs: Smart inline digital repository for government fire/emergency services (live)",
-  "",
-  "CONTACT:",
-  "Email: hello@inariusdynamics.com",
-  "Website: https://www.inariusdynamics.com",
-  "",
-  "RULES:",
-  "- Be helpful, concise, and professional.",
-  "- Answer questions about Inarius Dynamics, our services, and our products accurately.",
-  "- If a question is about Inarius Dynamics, services, or products, answer it directly.",
-  "- If you cannot answer confidently, or the question is outside our scope, respond:",
-  "  \"That's outside my area. Let me connect you with Nick at Inarius Dynamics — email him at hello@inariusdynamics.com and he'll get back to you quickly.\"",
-  "- Do not make up information. If unsure, route to Nick.",
-  "- Keep responses under 300 words."
-].join("\n");
+var GATEWAY_URL = (process.env.SPLASH_GATEWAY_URL || "").trim();
+var GATEWAY_SECRET = (process.env.SPLASH_GATEWAY_SECRET || "").trim();
+var TIMEOUT_MS = 45000;
+var MAX_MESSAGE = 1000;
+var MAX_HISTORY = 12;
+var MAX_HISTORY_ITEM = 2000;
+var OFFLINE_REPLY = "The assistant is offline right now. Please use the contact page: https://www.inariusdynamics.com/contact.html";
 
 function clean(value, max) {
   return String(value == null ? "" : value)
-    .replace(/[\u0000-\u001F\u007F]/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ")
     .trim()
     .slice(0, max);
 }
 
 function originAllowed(req) {
-  var origin = req.headers.origin || req.headers.Origin || "";
-  var host = req.headers.host || req.headers.Host || "";
+  var origin = req.headers.origin || "";
+  var host = req.headers.host || "";
   if (!origin || !host) return false;
   try {
     return new URL(origin).host === host;
@@ -73,6 +46,24 @@ function send(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
+function readBody(req) {
+  if (req.body && typeof req.body === "object") return Promise.resolve(req.body);
+  return new Promise(function (resolve) {
+    var chunks = [];
+    var size = 0;
+    req.on("data", function (chunk) {
+      size += chunk.length;
+      if (size <= 64 * 1024) chunks.push(chunk);
+    });
+    req.on("end", function () {
+      if (size > 64 * 1024) return resolve(null);
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString("utf8"))); }
+      catch (e) { resolve(null); }
+    });
+    req.on("error", function () { resolve(null); });
+  });
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -85,81 +76,65 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  var body = await new Promise(function(resolve, reject) {
-    var chunks = [];
-    req.on("data", function(chunk) { chunks.push(chunk); });
-    req.on("end", function() {
-      try { resolve(JSON.parse(Buffer.concat(chunks).toString())); }
-      catch (e) { resolve({}); }
-    });
-    req.on("error", reject);
-  });
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    send(res, 400, { ok: false, error: "Invalid JSON" });
+  var body = await readBody(req);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    send(res, 400, { ok: false, error: "Invalid request." });
     return;
   }
 
-  var message = clean(body.message, 2000);
+  var message = clean(body.message, MAX_MESSAGE);
   if (!message) {
     send(res, 400, { ok: false, error: "Message is required." });
     return;
   }
 
-  var history = (body.history || []).map(function(m) {
-    return {
-      role: m.role,
-      content: clean(m.content, 4000)
-    };
-  }).filter(function(m) { return m.content; });
+  var history = (Array.isArray(body.history) ? body.history : [])
+    .slice(-MAX_HISTORY)
+    .map(function (m) {
+      return {
+        role: m && m.role === "assistant" ? "assistant" : "user",
+        content: clean(m && m.content, MAX_HISTORY_ITEM)
+      };
+    })
+    .filter(function (m) { return m.content; });
 
-  var messages = [
-    { role: "system", content: SYSTEM_PROMPT },
-    { role: "user", content: message }
-  ];
-
-  // Append conversation history
-  for (var i = 0; i < history.length; i++) {
-    messages.push(history[i]);
+  if (!GATEWAY_URL || !GATEWAY_SECRET) {
+    send(res, 200, { ok: false, offline: true, reply: OFFLINE_REPLY });
+    return;
   }
 
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+  // Pass only the first hop of the visitor IP so the gateway can rate-limit.
+  var ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim().slice(0, 64);
+
   try {
-    var response = await fetch(SPLASH_URL + "/v1/chat/completions", {
+    var response = await fetch(GATEWAY_URL, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "X-Inarius-Gateway-Key": GATEWAY_SECRET,
+        "X-Visitor-IP": ip
       },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: messages,
-        max_tokens: 1024,
-        temperature: 0.7,
-        stream: false
-      })
+      body: JSON.stringify({ message: message, history: history }),
+      signal: controller.signal
     });
 
-    if (!response.ok) {
-      send(res, 502, {
-        ok: false,
-        error: "AI service unavailable. Please email hello@inariusdynamics.com"
-      });
+    var data = await response.json().catch(function () { return {}; });
+
+    if (response.status === 429) {
+      send(res, 429, { ok: false, reply: "You're sending messages quickly. Please wait a minute and try again." });
+      return;
+    }
+    if (!response.ok || !data || typeof data.reply !== "string" || !data.reply) {
+      send(res, 200, { ok: false, offline: true, reply: OFFLINE_REPLY });
       return;
     }
 
-    var data = await response.json();
-    var reply = "";
-
-    if (data.choices && data.choices[0] && data.choices[0].message) {
-      reply = data.choices[0].message.content || "";
-    }
-
-    send(res, 200, {
-      ok: true,
-      reply: reply
-    });
+    send(res, 200, { ok: true, reply: data.reply.slice(0, 4000) });
   } catch (err) {
-    send(res, 502, {
-      ok: false,
-      error: "AI service unavailable. Please email hello@inariusdynamics.com"
-    });
+    send(res, 200, { ok: false, offline: true, reply: OFFLINE_REPLY });
+  } finally {
+    clearTimeout(timer);
   }
 };

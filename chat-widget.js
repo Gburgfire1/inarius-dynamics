@@ -14,6 +14,13 @@
     var MAX_HISTORY = 12;
     var MAX_LEN = 1000;
     var CONTACT_TEXT = 'Please use the contact page: https://www.inariusdynamics.com/contact.html';
+    /* label is what the chip shows; message is what it sends (defaults to the label). */
+    var SUGGESTIONS = [
+        { label: 'What does FurianES do?' },
+        { label: 'Can you modernize our legacy database?' },
+        { label: 'How does ShopLine work?' },
+        { label: 'Book a demo', message: 'I\'d like to book a demo.' }
+    ];
 
     function el(tag, className, text) {
         var node = document.createElement(tag);
@@ -103,6 +110,22 @@
     form.appendChild(input);
     form.appendChild(sendBtn);
 
+    var suggestions = el('div', 'chat-suggestions');
+    suggestions.setAttribute('role', 'group');
+    suggestions.setAttribute('aria-label', 'Suggested questions');
+    SUGGESTIONS.forEach(function (item) {
+        var message = item.message || item.label;
+        var chip = el('button', 'chat-chip', item.label);
+        chip.type = 'button';
+        chip.addEventListener('click', function () {
+            if (busy) return;
+            input.value = message;
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        });
+        suggestions.appendChild(chip);
+    });
+
     var note = el('p', 'chat-note', 'AI answers can be wrong. For a project or quote, ');
     var contactLink = el('a', '', 'contact us');
     contactLink.href = '/contact.html';
@@ -129,6 +152,7 @@
     /* ---- Messages ---- */
     var history = store.get();
     var busy = false;
+    if (history.length) suggestions.hidden = true;
 
     function addMessage(text, who, pending) {
         var msg = el('div', 'chat-msg from-' + who + (pending ? ' is-pending' : ''), text);
@@ -142,6 +166,7 @@
     }
 
     addMessage('Hi, I\u2019m Inarius AI. Ask me about Inarius Dynamics: our AI apps, modernization services, and products.', 'bot');
+    log.appendChild(suggestions);
     history.forEach(function (m) {
         addMessage(m.content, m.role === 'user' ? 'user' : 'bot');
     });
@@ -201,6 +226,9 @@
         event.preventDefault();
         var text = input.value.trim().slice(0, MAX_LEN);
         if (!text || busy) return;
+
+        if (suggestions.contains(document.activeElement)) input.focus();
+        suggestions.hidden = true;
 
         busy = true;
         sendBtn.disabled = true;

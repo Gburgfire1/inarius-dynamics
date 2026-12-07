@@ -1,5 +1,5 @@
 /**
- * ShopLine demo requests are emailed to Nicholas.
+ * Demo requests are emailed to Nicholas.
  *
  * Set this on the Vercel project (inarius-dynamics → Settings → Environment Variables):
  *
@@ -22,14 +22,27 @@
 var TO = "nbstefany87@gmail.com";
 var DEFAULT_FROM = "Inarius Dynamics <onboarding@resend.dev>";
 
+var PRODUCTS = {
+    "ai-website-assistant": "AI Website Assistant",
+    "ai-receptionist": "AI Receptionist",
+    shopline: "ShopLine (auto repair shops)",
+    furianes: "FurianES",
+    "furian-ems": "Furian EMS",
+    "fireline-scan": "FireLine Scan",
+    "legacy-modernization": "Legacy modernization / custom app",
+    "something-else": "Something else"
+};
+
 var LIMITS = {
     name: 120,
+    company: 160,
     shop: 160,
     email: 200,
     phone: 40,
     location: 120,
     volume: 400,
     time: 160,
+    message: 2000,
     notes: 4000
 };
 
@@ -41,12 +54,16 @@ function clean(value, max) {
         .slice(0, max);
 }
 
-function cleanNotes(value) {
+function cleanMultiline(value, max) {
     return String(value == null ? "" : value)
         .replace(/\r/g, "")
         .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
         .trim()
-        .slice(0, LIMITS.notes);
+        .slice(0, max);
+}
+
+function multilineLength(value) {
+    return String(value == null ? "" : value).replace(/\r/g, "").trim().length;
 }
 
 function validEmail(value) {
@@ -132,24 +149,34 @@ module.exports = async function handler(req, res) {
         return;
     }
 
+    var product = clean(body.product, 80);
+    var company = clean(body.company, LIMITS.company) || clean(body.shop, LIMITS.shop);
+    var messageTooLong = multilineLength(body.message) > LIMITS.message;
     var fields = {
+        product: product,
         name: clean(body.name, LIMITS.name),
-        shop: clean(body.shop, LIMITS.shop),
+        company: company,
         email: clean(body.email, LIMITS.email),
         phone: clean(body.phone, LIMITS.phone),
         location: clean(body.location, LIMITS.location),
         volume: clean(body.volume, LIMITS.volume),
         time: clean(body.time, LIMITS.time),
-        notes: cleanNotes(body.notes)
+        message: messageTooLong ? "" : cleanMultiline(body.message, LIMITS.message),
+        notes: cleanMultiline(body.notes, LIMITS.notes)
     };
 
     var errors = {};
+    if (!PRODUCTS[fields.product]) errors.product = "Choose a product or service.";
     if (!fields.name) errors.name = "Enter your name.";
-    if (!fields.shop) errors.shop = "Enter the shop name.";
+    if (!fields.company) {
+        if (body.company == null && body.shop != null) errors.shop = "Enter the shop name.";
+        else errors.company = "Enter your company or organization.";
+    }
     if (!validEmail(fields.email)) errors.email = "Enter a valid email.";
     if (!validPhone(fields.phone)) errors.phone = "Enter a phone number with at least 10 digits.";
     if (!fields.location) errors.location = "Enter the city and state.";
     if (!fields.time) errors.time = "Enter a preferred contact time.";
+    if (messageTooLong) errors.message = "Keep this to " + LIMITS.message + " characters.";
 
     if (Object.keys(errors).length) {
         send(res, 400, { ok: false, errors: errors });
@@ -162,20 +189,22 @@ module.exports = async function handler(req, res) {
         return;
     }
 
-    var text = [
-        "ShopLine demo request",
+    var productLabel = PRODUCTS[fields.product];
+    var lines = [
+        "New demo request",
         "",
+        "Product: " + productLabel,
         "Name: " + fields.name,
-        "Shop: " + fields.shop,
+        "Company: " + fields.company,
         "Email: " + fields.email,
         "Phone: " + fields.phone,
         "City / state: " + fields.location,
-        "Calls today: " + (fields.volume || "(not provided)"),
-        "Preferred contact time: " + fields.time,
-        "",
-        "Notes:",
-        fields.notes || "(none)"
-    ].join("\n");
+        "Preferred contact time: " + fields.time
+    ];
+    if (fields.volume) lines.push("Calls today: " + fields.volume);
+    if (fields.message) lines.push("What they hope to solve: " + fields.message);
+    lines.push("", "Notes:", fields.notes || "(none)");
+    var text = lines.join("\n");
 
     try {
         var response = await fetch("https://api.resend.com/emails", {
@@ -188,7 +217,7 @@ module.exports = async function handler(req, res) {
                 from: process.env.DEMO_FROM_EMAIL || DEFAULT_FROM,
                 to: [TO],
                 reply_to: fields.email,
-                subject: "ShopLine demo request — " + fields.shop,
+                subject: "New demo request: " + productLabel + " - " + fields.company,
                 text: text
             })
         });

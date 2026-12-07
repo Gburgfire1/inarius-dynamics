@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Request a ShopLine demo · Inarius Dynamics</title>
-    <meta name="description" content="Request a ShopLine demo for your auto repair shop. Tell us how calls are handled today and when to reach you." />
+    <title>Request a demo · Inarius Dynamics</title>
+    <meta name="description" content="Tell us what you’re interested in and how to reach you." />
     <link rel="canonical" href="https://www.inariusdynamics.com/demo" />
     <meta name="theme-color" content="#070b12" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -13,17 +13,17 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Inarius Dynamics" />
-    <meta property="og:title" content="Request a ShopLine demo · Inarius Dynamics" />
-    <meta property="og:description" content="Request a ShopLine demo for your auto repair shop. Tell us how calls are handled today and when to reach you." />
+    <meta property="og:title" content="Request a demo · Inarius Dynamics" />
+    <meta property="og:description" content="Tell us what you’re interested in and how to reach you." />
     <meta property="og:url" content="https://www.inariusdynamics.com/demo" />
     <meta property="og:image" content="https://www.inariusdynamics.com/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Request a ShopLine demo · Inarius Dynamics" />
-    <meta name="twitter:description" content="Request a ShopLine demo for your auto repair shop. Tell us how calls are handled today and when to reach you." />
+    <meta name="twitter:title" content="Request a demo · Inarius Dynamics" />
+    <meta name="twitter:description" content="Tell us what you’re interested in and how to reach you." />
     <meta name="twitter:image" content="https://www.inariusdynamics.com/og-image.jpg" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.inariusdynamics.com/#organization","name":"Inarius Dynamics","url":"https://www.inariusdynamics.com/","email":"nbstefany87@gmail.com","description":"Inarius Dynamics invents original technology for public safety, small business, and enterprise, and modernizes the systems organizations already run.","logo":"https://www.inariusdynamics.com/inarius-logo-84.webp"},{"@type":"WebSite","@id":"https://www.inariusdynamics.com/#website","url":"https://www.inariusdynamics.com/","name":"Inarius Dynamics","description":"Inarius Dynamics invents original technology for public safety, small business, and enterprise, and modernizes the systems organizations already run.","publisher":{"@id":"https://www.inariusdynamics.com/#organization"}},{"@type":"WebPage","url":"https://www.inariusdynamics.com/demo","name":"Request a ShopLine demo · Inarius Dynamics","description":"Request a ShopLine demo for your auto repair shop. Tell us how calls are handled today and when to reach you.","isPartOf":{"@id":"https://www.inariusdynamics.com/#website"},"about":{"@id":"https://www.inariusdynamics.com/#organization"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.inariusdynamics.com/#organization","name":"Inarius Dynamics","url":"https://www.inariusdynamics.com/","email":"nbstefany87@gmail.com","description":"Inarius Dynamics invents original technology for public safety, small business, and enterprise, and modernizes the systems organizations already run.","logo":"https://www.inariusdynamics.com/inarius-logo-84.webp"},{"@type":"WebSite","@id":"https://www.inariusdynamics.com/#website","url":"https://www.inariusdynamics.com/","name":"Inarius Dynamics","description":"Inarius Dynamics invents original technology for public safety, small business, and enterprise, and modernizes the systems organizations already run.","publisher":{"@id":"https://www.inariusdynamics.com/#organization"}},{"@type":"WebPage","url":"https://www.inariusdynamics.com/demo","name":"Request a demo · Inarius Dynamics","description":"Tell us what you’re interested in and how to reach you.","isPartOf":{"@id":"https://www.inariusdynamics.com/#website"},"about":{"@id":"https://www.inariusdynamics.com/#organization"}}]}</script>
     <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/site.css" />
 </head>
@@ -53,69 +53,91 @@
     <main id="main">
         <div class="container">
             <section class="page-hero">
-                <p class="eyebrow">ShopLine</p>
-                <h1>Request a ShopLine demo.</h1>
+                <p class="eyebrow">Demo</p>
+                <h1>Request a demo.</h1>
                 <p>
-                    For independent auto repair shops. Tell us how the phone works today and when to reach you.
+                    Tell us what you’re interested in and how to reach you.
                 </p>
             </section>
 
             <div class="contact-grid">
                 <div class="panel">
                     <div id="form-panel">
-                        <h2>Shop details</h2>
+                        <h2>Your details</h2>
                         <p class="sub">We use this to schedule the demo. Nothing is sent until you press the button.</p>
                         <form id="demo-form" novalidate>
                             <div class="hp-field" aria-hidden="true">
                                 <label for="company_website">Company website</label>
                                 <input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off" />
                             </div>
+                            <div class="field" data-field="product">
+                                <label for="product">Product or service</label>
+                                <select id="product" name="product" required aria-describedby="product-error">
+                                    <option value="">Select one</option>
+                                    <option value="ai-website-assistant">AI Website Assistant</option>
+                                    <option value="ai-receptionist">AI Receptionist</option>
+                                    <option value="shopline">ShopLine (auto repair shops)</option>
+                                    <option value="furianes">FurianES</option>
+                                    <option value="furian-ems">Furian EMS</option>
+                                    <option value="fireline-scan">FireLine Scan</option>
+                                    <option value="legacy-modernization">Legacy modernization / custom app</option>
+                                    <option value="something-else">Something else</option>
+                                </select>
+                                <div class="error" id="product-error">Choose a product or service.</div>
+                            </div>
                             <div class="form-row">
                                 <div class="field" data-field="name">
                                     <label for="name">Your name</label>
-                                    <input id="name" name="name" type="text" autocomplete="name" required placeholder="Your name" />
-                                    <div class="error">Enter your name.</div>
+                                    <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error" placeholder="Your name" />
+                                    <div class="error" id="name-error">Enter your name.</div>
                                 </div>
-                                <div class="field" data-field="shop">
-                                    <label for="shop">Shop name</label>
-                                    <input id="shop" name="shop" type="text" autocomplete="organization" required placeholder="Shop name" />
-                                    <div class="error">Enter the shop name.</div>
+                                <div class="field" data-field="company">
+                                    <label for="company">Company or organization</label>
+                                    <input id="company" name="company" type="text" autocomplete="organization" required aria-describedby="company-error" placeholder="Company or organization" />
+                                    <div class="error" id="company-error">Enter your company or organization.</div>
                                 </div>
                             </div>
                             <div class="form-row">
                                 <div class="field" data-field="email">
                                     <label for="email">Email</label>
-                                    <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@shop.com" />
-                                    <div class="error">Enter a valid email.</div>
+                                    <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" placeholder="you@company.com" />
+                                    <div class="error" id="email-error">Enter a valid email.</div>
                                 </div>
                                 <div class="field" data-field="phone">
                                     <label for="phone">Phone</label>
-                                    <input id="phone" name="phone" type="tel" autocomplete="tel" required inputmode="tel" placeholder="(555) 555-0100" />
-                                    <div class="error">Enter a phone number with at least 10 digits.</div>
+                                    <input id="phone" name="phone" type="tel" autocomplete="tel" required inputmode="tel" aria-describedby="phone-error" placeholder="(555) 555-0100" />
+                                    <div class="error" id="phone-error">Enter a phone number with at least 10 digits.</div>
                                 </div>
                             </div>
                             <div class="form-row">
                                 <div class="field" data-field="location">
                                     <label for="location">City and state</label>
-                                    <input id="location" name="location" type="text" autocomplete="address-level2" required placeholder="City, ST" />
-                                    <div class="error">Enter the city and state.</div>
+                                    <input id="location" name="location" type="text" autocomplete="address-level2" required aria-describedby="location-error" placeholder="City, ST" />
+                                    <div class="error" id="location-error">Enter the city and state.</div>
                                 </div>
                                 <div class="field" data-field="time">
                                     <label for="time">Preferred contact time</label>
-                                    <input id="time" name="time" type="text" required placeholder="Weekday mornings, or after 4 p.m." />
-                                    <div class="error">Enter a preferred contact time.</div>
+                                    <input id="time" name="time" type="text" required aria-describedby="time-error" placeholder="Weekday mornings, or after 4 p.m." />
+                                    <div class="error" id="time-error">Enter a preferred contact time.</div>
                                 </div>
                             </div>
-                            <div class="field" data-field="volume">
+                            <div class="field" data-field="volume" hidden>
                                 <label for="volume">Calls today <span class="optional">(optional)</span></label>
-                                <textarea id="volume" name="volume" placeholder="Rough monthly call volume, or how the shop handles the phone now."></textarea>
+                                <textarea id="volume" name="volume" aria-describedby="volume-error" placeholder="Rough monthly call volume, or how the shop handles the phone now."></textarea>
+                                <div class="error" id="volume-error">Keep this short.</div>
+                            </div>
+                            <div class="field" data-field="message" hidden>
+                                <label for="message">What are you hoping to solve? <span class="optional">(optional)</span></label>
+                                <textarea id="message" name="message" maxlength="2000" aria-describedby="message-error" placeholder="The workflow, the visitors, or the problem you want the demo to cover."></textarea>
+                                <div class="error" id="message-error">Keep this to 2000 characters.</div>
                             </div>
                             <div class="field" data-field="notes">
                                 <label for="notes">Notes <span class="optional">(optional)</span></label>
-                                <textarea id="notes" name="notes" placeholder="Anything we should know before the demo."></textarea>
+                                <textarea id="notes" name="notes" aria-describedby="notes-error" placeholder="Anything we should know before the demo."></textarea>
+                                <div class="error" id="notes-error">Keep this short.</div>
                             </div>
                             <p class="form-error" id="form-error" role="alert"></p>
-                            <button type="submit" class="btn btn-primary" id="submit-btn">Request a ShopLine demo</button>
+                            <button type="submit" class="btn btn-primary" id="submit-btn">Request a demo</button>
                             <p class="form-note">We’ll reply at the email you enter. For other work, use the <a href="/contact.html">contact page</a>.</p>
                         </form>
                     </div>
@@ -124,22 +146,22 @@
                         <p class="sub">We’ll reply at the email you entered.</p>
                     </div>
                     <noscript>
-                        <p class="sub">This form needs JavaScript. Email <a href="mailto:nbstefany87@gmail.com?subject=ShopLine%20demo%20request">nbstefany87@gmail.com</a> with your name, shop, phone, city and state, and a time to talk.</p>
+                        <p class="sub">This form needs JavaScript. Email <a href="mailto:nbstefany87@gmail.com?subject=Demo%20request">nbstefany87@gmail.com</a> with your name, company, phone, city and state, the product, and a time to talk.</p>
                     </noscript>
                 </div>
 
                 <div class="side-stack">
                     <article class="info-card panel">
                         <h3>What the demo covers</h3>
-                        <p>How ShopLine answers a forwarded shop line, books from the shop’s hours, takes a message, and can transfer to a person.</p>
+                        <p>A walkthrough of the product you pick, and how it would work for your organization.</p>
                     </article>
                     <article class="info-card panel">
-                        <h3>What the shop controls</h3>
-                        <p>Hours, services, approved price ranges, and the answers the assistant is allowed to give. It does not take card numbers.</p>
+                        <h3>What you share</h3>
+                        <p>How to reach you, and anything you want us to know before the demo. For phone products, that can include how calls are handled today.</p>
                     </article>
                     <article class="info-card panel">
-                        <h3>Not a shop?</h3>
-                        <p>Modernization, integration, and AI search projects start on the contact page.</p>
+                        <h3>Not a product demo?</h3>
+                        <p>Broader project work starts on the contact page.</p>
                         <div class="cta-group">
                             <a class="btn btn-primary" href="/contact.html">Request a consultation</a>
                         </div>
@@ -164,139 +186,6 @@
         </div>
     </footer>
     <script src="/site.js" defer></script>
-    <script>
-        (function () {
-            var DEMO_EMAIL = 'nbstefany87@gmail.com';
-            var DEMO_PHONE_TEXT = '717-414-0047';
-            var DEMO_PHONE_TEL = '+17174140047';
-            var form = document.getElementById('demo-form');
-            var submitBtn = document.getElementById('submit-btn');
-            var formError = document.getElementById('form-error');
-            var successSent = document.getElementById('success-sent');
-
-            function setError(name, on) {
-                var field = form.querySelector('[data-field="' + name + '"]');
-                if (field) field.classList.toggle('has-error', !!on);
-            }
-
-            function validEmail(value) {
-                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-            }
-
-            function digits(value) {
-                return value.replace(/\D/g, '');
-            }
-
-            function values() {
-                return {
-                    name: form.name.value.trim(),
-                    shop: form.shop.value.trim(),
-                    email: form.email.value.trim(),
-                    phone: form.phone.value.trim(),
-                    location: form.location.value.trim(),
-                    volume: form.volume.value.trim(),
-                    time: form.time.value.trim(),
-                    notes: form.notes.value.trim(),
-                    company_website: form.company_website.value.trim()
-                };
-            }
-
-            function validate(fields) {
-                var ok = true;
-                var checks = {
-                    name: !fields.name,
-                    shop: !fields.shop,
-                    email: !fields.email || !validEmail(fields.email),
-                    phone: digits(fields.phone).length < 10 || digits(fields.phone).length > 15,
-                    location: !fields.location,
-                    time: !fields.time
-                };
-                Object.keys(checks).forEach(function (key) {
-                    setError(key, checks[key]);
-                    if (checks[key]) ok = false;
-                });
-                return ok;
-            }
-
-            function resetButton() {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Request a ShopLine demo';
-            }
-
-            function showSuccess() {
-                var nodes = Array.prototype.slice.call(successSent.childNodes);
-                form.classList.add('is-hidden');
-                formError.replaceChildren();
-                successSent.replaceChildren();
-                successSent.hidden = false;
-                successSent.classList.add('is-visible');
-                nodes.forEach(function (node) {
-                    successSent.appendChild(node);
-                });
-            }
-
-            function showRequestFailed() {
-                var mail = document.createElement('a');
-                var phone = document.createElement('a');
-                form.classList.remove('is-hidden');
-                successSent.hidden = true;
-                successSent.classList.remove('is-visible');
-                resetButton();
-                mail.href = 'mailto:' + DEMO_EMAIL + '?subject=' + encodeURIComponent('ShopLine demo request');
-                mail.textContent = DEMO_EMAIL;
-                phone.href = 'tel:' + DEMO_PHONE_TEL;
-                phone.textContent = DEMO_PHONE_TEXT;
-                formError.replaceChildren();
-                formError.append("The request didn't go through. Email ");
-                formError.append(mail);
-                formError.append(' or call ');
-                formError.append(phone);
-                formError.append('.');
-            }
-
-            form.addEventListener('submit', function (event) {
-                event.preventDefault();
-                formError.textContent = '';
-                var fields = values();
-                if (!validate(fields)) return;
-
-                if (fields.company_website) {
-                    showSuccess();
-                    return;
-                }
-
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Sending…';
-
-                fetch('/api/demo', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(fields)
-                }).then(function (response) {
-                    return response.json().then(function (payload) {
-                        return { status: response.status, payload: payload || {} };
-                    }).catch(function () {
-                        return { status: response.status, payload: {} };
-                    });
-                }).then(function (result) {
-                    if (result.status === 200 && result.payload.ok) {
-                        showSuccess();
-                        return;
-                    }
-                    if (result.status === 400 && result.payload.errors) {
-                        Object.keys(result.payload.errors).forEach(function (key) {
-                            setError(key, true);
-                        });
-                        resetButton();
-                        return;
-                    }
-                    showRequestFailed();
-                }).catch(function () {
-                    showRequestFailed();
-                });
-            });
-        })();
-    </script>
 <script src="/chat-widget.js" defer></script>
 </body>
 </html>

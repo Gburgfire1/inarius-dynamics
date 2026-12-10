@@ -661,7 +661,8 @@ h1 {
 }
 
 .prose p + p,
-.prose ul {
+.prose ul,
+.prose ol {
     margin-top: 14px;
 }
 
@@ -671,8 +672,14 @@ h1 {
     letter-spacing: -0.02em;
 }
 
-.prose ul {
+.prose ul,
+.prose ol {
     margin-left: 1.1rem;
+    color: var(--muted);
+}
+
+.prose ol li + li {
+    margin-top: 10px;
 }
 
 .prose a {

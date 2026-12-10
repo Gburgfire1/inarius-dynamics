@@ -18,7 +18,7 @@
     var SUGGESTIONS = [
         { label: 'What does FurianES do?' },
         { label: 'Can you modernize our legacy database?' },
-        { label: 'How does ShopLine work?' },
+        { label: 'How does FrontBay work?' },
         { label: 'Book a demo', message: 'I\'d like to book a demo.' }
     ];
 

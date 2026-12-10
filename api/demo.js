@@ -25,7 +25,7 @@ var DEFAULT_FROM = "Inarius Dynamics <onboarding@resend.dev>";
 var PRODUCTS = {
     "ai-website-assistant": "AI Website Assistant",
     "ai-receptionist": "AI Receptionist",
-    shopline: "ShopLine (auto repair shops)",
+    frontbay: "FrontBay (auto repair shops)",
     furianes: "FurianES",
     "furian-ems": "Furian EMS",
     "fireline-scan": "FireLine Scan",

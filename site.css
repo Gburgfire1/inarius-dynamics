@@ -492,9 +492,9 @@ h1 {
 .grid-3 { grid-template-columns: repeat(3, 1fr); }
 .grid-4 { grid-template-columns: repeat(4, 1fr); }
 
-/* ShopLine is the fourth product, so it would land in the right column.
+/* FrontBay is the fourth product, so it would land in the right column.
    Start its row here so AI Receptionist sits beside it. */
-#shopline {
+#frontbay {
     grid-column: 1;
 }
 

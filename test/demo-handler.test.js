@@ -107,7 +107,7 @@ test("requires a company and still accepts the old shop field", async function (
         assert.equal(missing.json.errors.company, "Enter your company or organization.");
 
         const legacyMissing = await call({
-            product: "shopline",
+            product: "frontbay",
             name: "Ada Lovelace",
             shop: "",
             email: "ada@example.com",
@@ -120,7 +120,7 @@ test("requires a company and still accepts the old shop field", async function (
         assert.equal(calls.length, 0);
 
         const legacy = await call({
-            product: "shopline",
+            product: "frontbay",
             name: "Ada Lovelace",
             shop: "Main Street Auto",
             email: "ada@example.com",
@@ -132,10 +132,10 @@ test("requires a company and still accepts the old shop field", async function (
         assert.equal(legacy.statusCode, 200);
         assert.equal(legacy.json.ok, true);
         const payload = mail(calls);
-        assert.equal(payload.subject, "New demo request: ShopLine (auto repair shops) - Main Street Auto");
+        assert.equal(payload.subject, "New demo request: FrontBay (auto repair shops) - Main Street Auto");
         assert.equal(payload.to.length, 1);
         assert.equal(payload.to[0], TO);
-        assert.match(payload.text, /Product: ShopLine \(auto repair shops\)/);
+        assert.match(payload.text, /Product: FrontBay \(auto repair shops\)/);
         assert.match(payload.text, /Company: Main Street Auto/);
         assert.match(payload.text, /Calls today: About 40 calls a day/);
         assert.equal(payload.text.includes(FAKE_KEY), false);

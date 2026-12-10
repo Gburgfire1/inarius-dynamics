@@ -31,7 +31,7 @@
 
     var MESSAGE_LIMIT = 2000;
     var PHONE_PRODUCTS = {
-        shopline: true,
+        frontbay: true,
         'ai-receptionist': true
     };
     var DEMO_EMAIL = 'nbstefany87@gmail.com';
